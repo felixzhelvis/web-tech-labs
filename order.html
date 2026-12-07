@@ -18,6 +18,7 @@
                 <a href="index.html" class="nav-link">Главная</a>
                 <a href="lunch.html" class="nav-link">Собрать ланч</a>
                 <a href="order.html" class="nav-link active" aria-current="page">Оформить заказ</a>
+                <a href="orders.html" class="nav-link">Заказы</a>
                 <a href="#contacts" class="nav-link">Контакты</a>
             </nav>
         </div>
@@ -39,8 +40,7 @@
         <section class="order-section">
             <div class="container">
                 <h2 class="section-title">Оформление заказа</h2>
-                <form name="moslunch-order" action="/" method="post" data-netlify="true" class="order-form">
-                    <input type="hidden" name="form-name" value="moslunch-order">
+                <form action="/labs/api/orders" method="post" class="order-form">
                     <div class="order-column">
                         <h3 class="form-column-title">Ваш заказ</h3>
 
@@ -162,6 +162,7 @@
         </div>
     </footer>
 
+    <script src="scripts/orders-api.js"></script>
     <script src="scripts/order.js"></script>
 </body>
 </html>

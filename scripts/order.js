@@ -267,6 +267,7 @@ function setupCheckoutForm(form) {
     const submitButton = form.querySelector('.btn-submit');
     const resetButton = form.querySelector('.btn-reset');
     const deliveryTime = form.elements.delivery_time;
+    const requestIds = {};
 
     function updateDeliveryFields() {
         const byTime = form.elements.delivery_type.value === 'by_time';
@@ -289,20 +290,26 @@ function setupCheckoutForm(form) {
             return;
         }
 
-        const order = new FormData(form);
-        if (order.get('delivery_type') === 'by_time') {
-            const moscowTime = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Europe/Moscow',
-                hour: '2-digit',
-                minute: '2-digit',
-                hourCycle: 'h23'
-            }).format(new Date());
-            if (order.get('delivery_time') < moscowTime) {
-                showNotification('Укажите время доставки, которое ещё не прошло.');
-                return;
-            }
+        const order = Object.fromEntries(new FormData(form));
+        if (order.delivery_type === 'by_time' && order.delivery_time < getMoscowTime()) {
+            showNotification('Укажите время доставки, которое ещё не прошло.');
+            return;
         }
-        order.set('subscribe', form.elements.subscribe.checked ? '1' : '0');
+        order.subscribe = form.elements.subscribe.checked ? 1 : 0;
+        categories.forEach(category => {
+            const field = `${category.replace('-', '_')}_id`;
+            if (order[field]) {
+                order[field] = Number(order[field]);
+            } else {
+                delete order[field];
+            }
+        });
+
+        const requestBody = JSON.stringify(order);
+        if (!requestIds[requestBody]) {
+            requestIds[requestBody] = crypto.randomUUID();
+        }
+        order.request_id = requestIds[requestBody];
 
         const sentCart = JSON.stringify(getSelectedDishes().map(dish => dish.id));
         const removeButtons = document.querySelectorAll('#cart-dishes button');
@@ -312,17 +319,14 @@ function setupCheckoutForm(form) {
         submitButton.textContent = 'Отправляем…';
 
         try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: new URLSearchParams(order)
-            });
-            if (!response.ok) throw new Error('Заказ не принят.');
-        } catch {
+            await requestOrders('POST', null, order);
+            delete requestIds[requestBody];
+        } catch (error) {
             if (JSON.stringify(readCartIds()) !== sentCart) {
                 restoreCart();
                 renderCart();
             }
-            showNotification('Не удалось отправить заказ. Ваш выбор сохранён. Попробуйте ещё раз.', submitButton);
+            showNotification(`${error.message} Ваш выбор сохранён.`, submitButton);
             return;
         } finally {
             removeButtons.forEach(button => { button.disabled = false; });

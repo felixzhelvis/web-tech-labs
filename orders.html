@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказы — МосЛанч</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/lunch.css">
+    <link rel="stylesheet" href="styles/orders.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <h1 class="logo">МосЛанч</h1>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Главная</a>
+                <a href="lunch.html" class="nav-link">Собрать ланч</a>
+                <a href="order.html" class="nav-link">Оформить заказ</a>
+                <a href="orders.html" class="nav-link active" aria-current="page">Заказы</a>
+                <a href="#contacts" class="nav-link">Контакты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="section" aria-labelledby="orders-title">
+            <div class="container">
+                <h2 class="section-title" id="orders-title" tabindex="-1">Заказы</h2>
+                <p class="orders-note">Здесь показываются заказы, оформленные из этого профиля браузера.</p>
+                <p id="orders-status" class="orders-status" role="status">Загружаем заказы…</p>
+                <p id="orders-error" class="orders-error" role="alert"></p>
+                <button type="button" class="btn-reset" id="orders-retry" hidden>Повторить загрузку</button>
+                <p id="orders-empty" hidden>У вас пока нет заказов. <a href="lunch.html">Собрать ланч</a>.</p>
+
+                <div class="orders-scroll" id="orders-scroll" tabindex="0" role="region" aria-label="Таблица заказов" hidden>
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">№</th>
+                                <th scope="col">Дата оформления</th>
+                                <th scope="col">Состав заказа</th>
+                                <th scope="col">Стоимость</th>
+                                <th scope="col">Время доставки</th>
+                                <th scope="col">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="order-dialog" id="order-details-dialog" aria-labelledby="order-details-title">
+        <button type="button" class="order-dialog-close" data-close aria-label="Закрыть окно">×</button>
+        <h2 id="order-details-title">Просмотр заказа</h2>
+        <p class="order-dialog-status" role="status"></p>
+        <p class="orders-error" role="alert"></p>
+        <dl id="order-details-data" class="order-details-data" hidden></dl>
+        <div class="order-dialog-actions">
+            <button type="button" class="btn-submit" data-close>Ок</button>
+        </div>
+    </dialog>
+
+    <dialog class="order-dialog" id="order-edit-dialog" aria-labelledby="order-edit-title">
+        <button type="button" class="order-dialog-close" data-close aria-label="Закрыть окно">×</button>
+        <h2 id="order-edit-title">Редактирование заказа</h2>
+        <p class="order-dialog-status" role="status"></p>
+        <p class="orders-error" role="alert"></p>
+        <form id="order-edit-form" method="dialog" class="order-edit-form">
+            <div class="form-group">
+                <label for="edit-full-name">Имя</label>
+                <input type="text" name="full_name" id="edit-full-name" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-email">Электронная почта</label>
+                <input type="email" name="email" id="edit-email" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-phone">Телефон</label>
+                <input type="tel" name="phone" id="edit-phone" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-address">Адрес доставки</label>
+                <input type="text" name="delivery_address" id="edit-address" required>
+            </div>
+            <fieldset class="delivery-time-fieldset">
+                <legend>Время доставки</legend>
+                <div class="radio-option">
+                    <input type="radio" name="delivery_type" id="edit-delivery-now" value="now" required>
+                    <label for="edit-delivery-now">Как можно скорее</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="delivery_type" id="edit-delivery-by-time" value="by_time" required>
+                    <label for="edit-delivery-by-time">К указанному времени</label>
+                </div>
+            </fieldset>
+            <div class="form-group">
+                <label for="edit-delivery-time">Укажите время доставки</label>
+                <input type="time" name="delivery_time" id="edit-delivery-time" min="07:00" max="23:00" step="300">
+            </div>
+            <div class="form-group">
+                <label for="edit-comment">Комментарий</label>
+                <textarea name="comment" id="edit-comment" rows="3"></textarea>
+            </div>
+            <div class="order-dialog-actions">
+                <button type="button" class="btn-reset" data-close>Отмена</button>
+                <button type="submit" class="btn-submit" disabled>Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="order-dialog" id="order-delete-dialog" aria-labelledby="order-delete-title">
+        <button type="button" class="order-dialog-close" data-close aria-label="Закрыть окно">×</button>
+        <h2 id="order-delete-title">Удаление заказа</h2>
+        <p id="order-delete-question"></p>
+        <p class="orders-error" role="alert"></p>
+        <form id="order-delete-form" method="dialog" class="order-dialog-actions">
+            <button type="button" class="btn-reset" data-close autofocus>Отмена</button>
+            <button type="submit" class="btn-submit">Да</button>
+        </form>
+    </dialog>
+
+    <footer class="footer" id="contacts">
+        <div class="container footer-container">
+            <h2 class="footer-title">Контакты</h2>
+            <p class="footer-desc">Служба заботы о клиентах и приём заказов:</p>
+            <p class="footer-contact">
+                Телефон: <a href="tel:+74951234567" class="footer-link">+7 (495) 123-45-67</a>
+            </p>
+            <p class="footer-contact">
+                Электронная почта: <a href="mailto:info@moslunch.ru" class="footer-link">info@moslunch.ru</a>
+            </p>
+            <p class="footer-address">
+                Адрес кухни и офиса: г. Москва, ул. Большая Семёновская, д. 38
+            </p>
+            <p class="footer-copyright">
+                &copy; 2026 МосЛанч. Все права защищены. Доставка горячих бизнес-ланчей по Москве.
+            </p>
+        </div>
+    </footer>
+
+    <script src="scripts/orders-api.js"></script>
+    <script src="scripts/orders.js"></script>
+</body>
+</html>

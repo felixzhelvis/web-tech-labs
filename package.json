@@ -1,0 +1,11 @@
+{
+  "name": "moslunch",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && mkdir dist && cp index.html lunch.html order.html orders.html dishes.json dist/ && cp -R images styles scripts dist/"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12"
+  }
+}

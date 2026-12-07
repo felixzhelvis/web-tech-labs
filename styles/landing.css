@@ -1,0 +1,41 @@
+.landing {
+    font-family: 'Montserrat', sans-serif;
+}
+
+.landing .landing-brand {
+    color: #a7341f;
+    font-size: .55em;
+}
+
+.landing .landing-benefit {
+    border-top: 3px solid tomato;
+}
+
+.landing .btn-lunch {
+    --bs-btn-color: #111111;
+    --bs-btn-bg: tomato;
+    --bs-btn-border-color: tomato;
+    --bs-btn-hover-color: #111111;
+    --bs-btn-hover-bg: #ff806b;
+    --bs-btn-hover-border-color: #ff806b;
+    --bs-btn-active-color: #111111;
+    --bs-btn-active-bg: #ff806b;
+    --bs-btn-active-border-color: #ff806b;
+    --bs-btn-disabled-color: #111111;
+    --bs-btn-disabled-bg: tomato;
+    --bs-btn-disabled-border-color: tomato;
+    --bs-btn-focus-shadow-rgb: 255, 99, 71;
+}
+
+.landing .form-control:focus {
+    border-color: tomato;
+    box-shadow: 0 0 0 .2rem rgb(255 99 71 / 25%);
+}
+
+.landing .feedback-status:not(:empty) {
+    margin-top: 1rem;
+}
+
+.landing .feedback-status[data-error] {
+    color: #a7341f;
+}
